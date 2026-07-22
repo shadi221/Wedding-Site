@@ -1,0 +1,82 @@
+.welcome-banner {
+  background-color: transparent;
+  color: #856404;
+  padding: 15px;
+  border-radius: 8px;
+  margin: 10px auto;
+  max-width: 90%;
+  text-align: center;
+}
+
+.bottom-buttons {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 12px 0;
+  display: flex;
+  justify-content: space-around;
+  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.7); /* for light mode */
+  border-top: 1px solid rgba(0,0,0,0.1);
+  z-index: 999;
+}
+
+.button-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: #007bff;
+  cursor: pointer;
+  width: 100px;
+  height: 70px;
+  border-radius: 12px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.button-wrap:hover,
+.button-wrap:active {
+  background-color: rgba(0, 123, 255, 0.1);
+  transform: scale(1.05);
+}
+
+.material-icons {
+  font-size: 30px;
+  margin-bottom: 5px;
+}
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  background-color: #007bff;
+  border: none;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+button:hover {
+  background-color: #0056b3;
+}
+:host {
+  display: block;
+  height: 100vh;
+  background-image: url('/assets/wedding-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.status-message {
+  margin-top: 1rem;
+  font-weight: bold;
+  color: white;
+  background-color: #444;
+  padding: 10px 15px;
+  border-radius: 8px;
+  text-align: center;
+}
+

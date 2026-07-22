@@ -1,0 +1,57 @@
+<div class="container" style="text-align: center;">
+<div class="welcome-banner">
+  Welcome to <strong>Hend & Mahmoud's Wedding</strong>! 💍<br />
+  Share your best selfies and memories!
+</div>
+
+  
+
+
+  <input
+    id="cameraInput"
+    type="file"
+    accept="image/*"
+    capture="environment"
+    (change)="onFileSelected($event)"
+    style="display: none;"
+  />
+
+  <div *ngIf="successMessage" style="margin-top: 10px; font-weight: bold; color: green;">
+  {{ successMessage }}
+</div>
+
+
+ <!-- Show preview + buttons -->
+  <div *ngIf="previewUrl">
+    <img [src]="previewUrl" width="250" style="margin-top: 20px; border-radius: 12px;" />
+    
+    <div style="margin-top: 20px; display: flex; justify-content: center; gap: 20px;">
+
+      
+
+
+      <button (click)="retakePhoto()">🔄 Retake</button>
+      <button (click)="upload()">⬆ Upload</button>
+    </div>
+  </div>
+
+  <div style="margin-top: 30px;">
+    
+  </div>
+
+
+  <div class="bottom-buttons">
+    <label for="cameraInput">
+  <span class="material-symbols-outlined">
+add_a_photo
+</span>
+</label>
+    <div class="button-wrap">
+      <a routerLink="/gallery"><span class="material-symbols-outlined">
+photo_library
+</span> View Gallery
+</a>
+  </div>
+  </div>
+
+</div>

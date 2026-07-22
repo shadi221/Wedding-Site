@@ -1,0 +1,30 @@
+<div class="container" style="text-align: center;">
+  <h2>📷 Gallery</h2>
+
+  <div class="gallery-grid">
+    <img *ngFor="let img of images"
+         [src]="img"
+         (click)="openImage(img)"
+         alt="Uploaded"
+         width="150"
+         style="cursor: pointer;" />
+  </div>
+
+  <!-- Fullscreen modal viewer -->
+  <div *ngIf="selectedImage" class="lightbox" (click)="closeImage()">
+    <img [src]="selectedImage" class="lightbox-img" (click)="$event.stopPropagation()" />
+    <a [href]="selectedImage" download class="download-btn" (click)="$event.stopPropagation()"><span class="material-symbols-outlined">
+download
+</span></a>
+  </div>
+
+<div class="spinner" *ngIf="loading"></div>
+
+  <div *ngIf="allLoaded && images.length > 0">🎉 All images loaded</div>
+</div>
+
+<button class="back-to-top" (click)="scrollToTop()"><span class="material-symbols-outlined">
+arrow_upward
+</span></button>
+
+
