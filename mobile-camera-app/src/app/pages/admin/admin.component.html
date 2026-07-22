@@ -1,0 +1,162 @@
+<main class="admin-page">
+  <div class="admin-card" *ngIf="loading">Loading your wedding…</div>
+
+  <div class="admin-card access-denied" *ngIf="!loading && accessDenied">
+    <span class="material-symbols-outlined">lock</span>
+    <h1>Private couple area</h1>
+    <p>{{ message || 'Open the private admin link created for this wedding.' }}</p>
+  </div>
+
+  <div class="admin-layout" *ngIf="!loading && event && !accessDenied">
+    <section class="admin-card">
+      <p class="eyebrow">Couple dashboard</p>
+      <h1>{{ event.coupleNames }}</h1>
+      <div class="stats">
+        <div><strong>{{ event.photoCount }}</strong><span>photos</span></div>
+        <div><strong>{{ event.id }}</strong><span>event address</span></div>
+      </div>
+      <div class="quick-links">
+        <a [routerLink]="['/event', eventId]">Open guest page</a>
+        <a [routerLink]="['/event', eventId, 'gallery']">Open gallery</a>
+        <button type="button" (click)="downloadZip()" [disabled]="downloadingZip">
+          {{ downloadingZip ? 'Preparing ZIP…' : 'Download photos ZIP' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="admin-card share-card">
+      <div>
+        <p class="eyebrow">Guest access</p>
+        <h2>Share the wedding camera</h2>
+        <p class="subtle">Print this QR code for tables, menus, or the venue entrance.</p>
+        <div class="guest-address">{{ guestUrl }}</div>
+        <div class="share-actions">
+          <button type="button" (click)="copyGuestLink()">Copy link</button>
+          <a [href]="qrUrl" download="wedding-qr.png">Download QR</a>
+        </div>
+      </div>
+      <img [src]="qrUrl" alt="Guest wedding QR code" />
+    </section>
+
+    <section class="admin-card">
+      <h2>Wedding appearance</h2>
+      <p class="subtle">These settings update the guest page immediately.</p>
+
+      <label>
+        Couple names
+        <input [(ngModel)]="event.coupleNames" maxlength="100" />
+      </label>
+
+      <label>
+        Welcome message
+        <textarea [(ngModel)]="event.welcomeMessage" maxlength="240" rows="3"></textarea>
+      </label>
+
+      <label>
+        Background image address
+        <input [(ngModel)]="event.backgroundImageUrl" />
+      </label>
+      <div class="background-upload">
+        <label for="backgroundInput">{{ uploadingBackground ? 'Uploading…' : 'Upload a background image' }}</label>
+        <input id="backgroundInput" type="file" accept="image/jpeg,image/png,image/webp" (change)="uploadBackground($event)" [disabled]="uploadingBackground" />
+      </div>
+
+      <label>
+        Accent color
+        <span class="color-field">
+          <input type="color" [(ngModel)]="event.accentColor" />
+          <input [(ngModel)]="event.accentColor" maxlength="7" />
+        </span>
+      </label>
+
+      <div
+        class="theme-preview"
+        [style.background-image]="'linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.35)), url(' + event.backgroundImageUrl + ')'">
+        <div>
+          <strong>{{ event.coupleNames }}</strong>
+          <span>{{ event.welcomeMessage }}</span>
+          <button type="button" [style.background]="event.accentColor">Share a photo</button>
+        </div>
+      </div>
+
+      <button class="save-button" type="button" (click)="save()" [disabled]="saving">
+        {{ saving ? 'Saving…' : 'Save changes' }}
+      </button>
+      <p class="save-message" *ngIf="message">{{ message }}</p>
+    </section>
+
+    <section class="admin-card photo-manager">
+      <h2>Photo moderation</h2>
+      <p class="subtle">Only approved photos appear in the guest gallery. Flagged and hidden photos remain private.</p>
+
+      <p *ngIf="loadingPhotos">Loading photos…</p>
+      <p class="subtle" *ngIf="!loadingPhotos && photos.length === 0">No photos have been uploaded yet.</p>
+
+      <div class="admin-photo-grid" *ngIf="photos.length">
+        <article class="admin-photo" *ngFor="let photo of photos">
+          <div class="photo-preview">
+            <img *ngIf="photo.displayUrl" [src]="photo.displayUrl" [alt]="photo.originalName" />
+            <span *ngIf="!photo.displayUrl">Preview unavailable</span>
+            <strong class="status-badge" [class]="'status-badge ' + photo.status">
+              {{ statusLabel(photo.status) }}
+            </strong>
+          </div>
+          <small>{{ photo.createdAt | date:'medium' }}</small>
+
+          <div class="photo-actions">
+            <button *ngIf="photo.status !== 'approved'" (click)="changePhotoStatus(photo, 'approved')" [disabled]="photo.updating">Approve</button>
+            <button *ngIf="photo.status === 'approved'" (click)="changePhotoStatus(photo, 'hidden')" [disabled]="photo.updating">Hide</button>
+            <button *ngIf="photo.status === 'approved'" (click)="changePhotoStatus(photo, 'flagged')" [disabled]="photo.updating">Flag</button>
+            <button *ngIf="photo.status !== 'deleted'" class="danger" (click)="changePhotoStatus(photo, 'deleted')" [disabled]="photo.updating">Delete</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="admin-card slideshow-settings">
+      <p class="eyebrow">Venue screen</p>
+      <h2>Live slideshow</h2>
+      <p class="subtle">Schedule approved guest photos for dinner, dancing, or any part of the wedding.</p>
+
+      <label class="toggle-label">
+        <input type="checkbox" [(ngModel)]="event.slideshow.enabled" />
+        Enable slideshow
+      </label>
+
+      <div class="settings-grid">
+        <label>
+          Starts
+          <input type="datetime-local" [(ngModel)]="event.slideshow.startsAt" />
+        </label>
+        <label>
+          Ends
+          <input type="datetime-local" [(ngModel)]="event.slideshow.endsAt" />
+        </label>
+        <label>
+          Seconds per photo
+          <input type="number" min="3" max="60" [(ngModel)]="event.slideshow.intervalSeconds" />
+        </label>
+        <label>
+          Photo order
+          <select [(ngModel)]="event.slideshow.orderMode">
+            <option value="newest">Newest first</option>
+            <option value="random">Random</option>
+            <option value="most-reacted">Most reacted</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="toggle-label">
+        <input type="checkbox" [(ngModel)]="event.slideshow.showQr" />
+        Show guest QR code on screen
+      </label>
+
+      <div class="share-actions">
+        <button type="button" (click)="saveSlideshow()" [disabled]="savingSlideshow">
+          {{ savingSlideshow ? 'Saving…' : 'Save slideshow' }}
+        </button>
+        <a [routerLink]="slideshowUrl" target="_blank">Open display</a>
+      </div>
+    </section>
+  </div>
+</main>

@@ -1,57 +1,76 @@
-<div class="container" style="text-align: center;">
-<div class="welcome-banner">
-  Welcome to <strong>Hend & Mahmoud's Wedding</strong>! 💍<br />
-  Share your best selfies and memories!
-</div>
+<main
+  class="event-page"
+  *ngIf="!loadingEvent"
+  [style.background-image]="event ? 'linear-gradient(rgba(255,255,255,.25), rgba(255,255,255,.25)), url(' + event.backgroundImageUrl + ')' : 'none'"
+  [style.--event-accent]="event?.accentColor">
+  <div class="container" *ngIf="event">
+    <div class="welcome-banner">
+      Welcome to <strong>{{ event.coupleNames }}'s Wedding</strong>! 💍<br />
+      {{ event.welcomeMessage }}
+    </div>
 
-  
+    <input
+      id="cameraInput"
+      type="file"
+      accept="image/*"
+      capture="environment"
+      multiple
+      (change)="onFileSelected($event)"
+    />
 
+    <div *ngIf="successMessage" class="status-message">{{ successMessage }}</div>
 
-  <input
-    id="cameraInput"
-    type="file"
-    accept="image/*"
-    capture="environment"
-    (change)="onFileSelected($event)"
-    style="display: none;"
-  />
+    <section class="upload-panel" *ngIf="uploads.length">
+      <div class="upload-heading">
+        <div>
+          <h2>Your photos</h2>
+          <p>Photos are optimized before upload to save time and data.</p>
+        </div>
+        <button class="upload-all" (click)="uploadAll()" [disabled]="!readyCount || uploadingAll">
+          {{ uploadingAll ? 'Uploading…' : 'Upload ' + readyCount }}
+        </button>
+      </div>
 
-  <div *ngIf="successMessage" style="margin-top: 10px; font-weight: bold; color: green;">
-  {{ successMessage }}
-</div>
+      <div class="upload-grid">
+        <article class="upload-item" *ngFor="let item of uploads" [class]="'upload-item ' + item.status">
+          <img [src]="item.previewUrl" [alt]="item.originalFile.name" />
+          <div class="upload-details">
+            <strong>{{ item.originalFile.name }}</strong>
+            <span>{{ statusText(item) }}</span>
 
+            <div class="progress-track" *ngIf="item.status === 'uploading' || item.status === 'checking'">
+              <div class="progress-value" [style.width.%]="item.progress"></div>
+            </div>
 
- <!-- Show preview + buttons -->
-  <div *ngIf="previewUrl">
-    <img [src]="previewUrl" width="250" style="margin-top: 20px; border-radius: 12px;" />
-    
-    <div style="margin-top: 20px; display: flex; justify-content: center; gap: 20px;">
+            <div class="item-actions">
+              <button
+                *ngIf="item.status === 'failed' && item.uploadFile && item.uploadFile.size <= 15728640"
+                class="retry"
+                (click)="retry(item)">Retry</button>
+              <button
+                *ngIf="item.status !== 'uploading' && item.status !== 'checking'"
+                class="remove"
+                (click)="removePhoto(item)"
+                aria-label="Remove photo">×</button>
+            </div>
+          </div>
+        </article>
+      </div>
 
-      
+      <button class="clear-completed" type="button" (click)="clearCompleted()">Clear completed</button>
+    </section>
 
-
-      <button (click)="retakePhoto()">🔄 Retake</button>
-      <button (click)="upload()">⬆ Upload</button>
+    <div class="bottom-buttons">
+      <label for="cameraInput" class="camera-button" aria-label="Choose photos">
+        <span class="material-symbols-outlined">add_a_photo</span>
+        <span>Add photos</span>
+      </label>
+      <a class="gallery-button" [routerLink]="['/event', eventId, 'gallery']">
+        <span class="material-symbols-outlined">photo_library</span>
+        View Gallery
+      </a>
     </div>
   </div>
 
-  <div style="margin-top: 30px;">
-    
-  </div>
-
-
-  <div class="bottom-buttons">
-    <label for="cameraInput">
-  <span class="material-symbols-outlined">
-add_a_photo
-</span>
-</label>
-    <div class="button-wrap">
-      <a routerLink="/gallery"><span class="material-symbols-outlined">
-photo_library
-</span> View Gallery
-</a>
-  </div>
-  </div>
-
-</div>
+  <div class="not-found" *ngIf="!event">{{ successMessage }}</div>
+</main>

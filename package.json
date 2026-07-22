@@ -4,8 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-  "frontend": "cd mobile-camera-app && ng serve --host 0.0.0.0",
-  "backend": "cd server && nodemon server.js",
+  "frontend": "cd mobile-camera-app && npm start -- --host 0.0.0.0",
+  "backend": "cd server && npm run server",
   "dev": "concurrently \"npm run frontend\" \"npm run backend\""
 },
   "keywords": [],

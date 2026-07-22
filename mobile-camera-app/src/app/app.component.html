@@ -1,12 +1,11 @@
-<nav class="navbar">
-  <div class="navbar-title"><span class="material-symbols-outlined">
+<nav class="navbar" *ngIf="showNavigation">
+  <a class="navbar-title" [routerLink]="['/event', eventId]"><span class="material-symbols-outlined">
 celebration
-</span> Hend & Mahmoud</div>
+</span> Wedding Moments</a>
   <div class="navbar-links">
-    <a routerLink="/">Home</a>
-    <a routerLink="/gallery">Gallery</a>
+    <a [routerLink]="['/event', eventId]">Home</a>
+    <a [routerLink]="['/event', eventId, 'gallery']">Gallery</a>
   </div>
 </nav>
 
 <router-outlet></router-outlet>
-

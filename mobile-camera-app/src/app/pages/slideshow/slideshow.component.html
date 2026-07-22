@@ -1,0 +1,25 @@
+<main class="slideshow" [style.--event-accent]="event?.accentColor" [style.background-image]="event ? 'linear-gradient(rgba(18,14,12,.68), rgba(18,14,12,.68)), url(' + event.backgroundImageUrl + ')' : 'none'">
+  <div class="loading" *ngIf="loading">Preparing the live gallery…</div>
+
+  <div class="waiting" *ngIf="!loading && (!isActive || !currentPhoto)">
+    <span class="material-symbols-outlined">celebration</span>
+    <h1>{{ event?.coupleNames }}</h1>
+    <p>{{ waitingMessage }}</p>
+    <img *ngIf="settings?.showQr" [src]="qrUrl" alt="QR code to share a wedding photo" />
+    <strong *ngIf="settings?.showQr">Scan to share your photos</strong>
+  </div>
+
+  <div class="active-slide" *ngIf="!loading && isActive && currentPhoto">
+    <img class="slide-photo" [src]="currentPhoto.url" alt="Live wedding memory" />
+    <div class="event-label">
+      <strong>{{ event?.coupleNames }}</strong>
+      <span *ngIf="totalReactions(currentPhoto)">❤️ {{ totalReactions(currentPhoto) }}</span>
+    </div>
+    <aside class="qr-corner" *ngIf="settings?.showQr">
+      <img [src]="qrUrl" alt="Guest upload QR code" />
+      <span>Scan to add yours</span>
+    </aside>
+  </div>
+
+  <p class="connection-error" *ngIf="errorMessage">{{ errorMessage }}</p>
+</main>

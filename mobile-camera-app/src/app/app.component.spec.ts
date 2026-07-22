@@ -26,10 +26,10 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('mobile-camera-app');
   });
 
-  it('should render title', () => {
+  it('should render the wedding navigation', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, mobile-camera-app');
+    expect(compiled.querySelector('.navbar-title')?.textContent).toContain('Wedding Moments');
   });
 });

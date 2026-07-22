@@ -6,16 +6,22 @@ import { AppComponent } from './app.component';
 import { SelfieComponent } from './pages/selfie/selfie.component';
 import { WebcamModule } from 'ngx-webcam';
 import { GalleryComponent } from './pages/gallery/gallery.component';
+import { AdminComponent } from './pages/admin/admin.component';
+import { FormsModule } from '@angular/forms';
+import { SlideshowComponent } from './pages/slideshow/slideshow.component';
 
 
 @NgModule({
   declarations: [
     AppComponent,
     SelfieComponent,
-    GalleryComponent
+    GalleryComponent,
+    AdminComponent,
+    SlideshowComponent
   ],
   imports: [
     BrowserModule,
+    FormsModule,
     AppRoutingModule,
     WebcamModule
 

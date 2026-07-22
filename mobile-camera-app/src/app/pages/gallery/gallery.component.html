@@ -1,30 +1,36 @@
-<div class="container" style="text-align: center;">
-  <h2>📷 Gallery</h2>
+<main class="gallery-page" [style.--event-accent]="event?.accentColor">
+  <div class="container">
+    <h2>📷 {{ event?.coupleNames || 'Wedding' }} Gallery</h2>
+    <a class="add-photo" [routerLink]="['/event', eventId]">Add a photo</a>
 
-  <div class="gallery-grid">
-    <img *ngFor="let img of images"
-         [src]="img"
-         (click)="openImage(img)"
-         alt="Uploaded"
-         width="150"
-         style="cursor: pointer;" />
+    <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <div class="gallery-grid">
+      <article *ngFor="let photo of photos" class="photo-card">
+        <button class="photo-button" (click)="openImage(photo)">
+          <img [src]="photo.url" alt="Uploaded wedding memory" loading="lazy" />
+        </button>
+        <div class="reactions">
+          <button *ngFor="let emoji of ['❤️', '😂', '😍', '🎉']" (click)="addReaction(photo, emoji, $event)" [disabled]="photo.reacting">
+            {{ emoji }} <span *ngIf="photo.reactions[emoji]">{{ photo.reactions[emoji] }}</span>
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <div *ngIf="selectedPhoto" class="lightbox" (click)="closeImage()">
+      <img [src]="selectedPhoto.url" class="lightbox-img" alt="Selected wedding memory" (click)="$event.stopPropagation()" />
+      <a [href]="selectedPhoto.url" download class="download-btn" aria-label="Download photo" (click)="$event.stopPropagation()">
+        <span class="material-symbols-outlined">download</span>
+      </a>
+    </div>
+
+    <div class="spinner" *ngIf="loading"></div>
+    <div class="empty" *ngIf="allLoaded && photos.length === 0 && !errorMessage">No photos yet—be the first to share one!</div>
+    <div *ngIf="allLoaded && photos.length > 0">🎉 All images loaded</div>
   </div>
 
-  <!-- Fullscreen modal viewer -->
-  <div *ngIf="selectedImage" class="lightbox" (click)="closeImage()">
-    <img [src]="selectedImage" class="lightbox-img" (click)="$event.stopPropagation()" />
-    <a [href]="selectedImage" download class="download-btn" (click)="$event.stopPropagation()"><span class="material-symbols-outlined">
-download
-</span></a>
-  </div>
-
-<div class="spinner" *ngIf="loading"></div>
-
-  <div *ngIf="allLoaded && images.length > 0">🎉 All images loaded</div>
-</div>
-
-<button class="back-to-top" (click)="scrollToTop()"><span class="material-symbols-outlined">
-arrow_upward
-</span></button>
-
-
+  <button class="back-to-top" (click)="scrollToTop()" aria-label="Back to top">
+    <span class="material-symbols-outlined">arrow_upward</span>
+  </button>
+</main>
